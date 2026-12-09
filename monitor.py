@@ -142,7 +142,7 @@ def render_table(d, color=False):
          f"{_fmt_bytes(s['used'])} / {_fmt_bytes(s['total'])}  ({s['path']})")
 
     def bat(s):
-        t = f", {s['secs_left'] // 60} min" if s["secs_left"] else ""
+        t = f", {s['secs_left'] // 60} min" if s["secs_left"] is not None else ""
         return f"{_pct(s['percent'], color)}  {'enchufada' if s['plugged'] else 'descargando'}{t}"
     line("Bateria", d["battery"], bat)
     line("Temps", d["temps"], lambda s: "  ".join(f"{k} {v:.0f}C" for k, v in s["sensors"].items()))
