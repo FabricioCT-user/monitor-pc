@@ -1,32 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="251" viewBox="0 0 680 251" role="img" aria-label="Captura de pantalla de monitor-pc en terminal">
-  <defs>
+<svg class="rich-terminal" viewBox="0 0 994 416.0" xmlns="http://www.w3.org/2000/svg">
+    <!-- Generated with Rich https://www.textualize.io -->
     <style>
-      .term-text {
-        font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 14px;
-        white-space: pre;
-      }
-      .title-text {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        font-size: 12.5px;
-        font-weight: 500;
-        fill: #8b949e;
-      }
+
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Regular"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Regular.woff") format("woff");
+        font-style: normal;
+        font-weight: 400;
+    }
+    @font-face {
+        font-family: "Fira Code";
+        src: local("FiraCode-Bold"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Bold.woff2") format("woff2"),
+                url("https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Bold.woff") format("woff");
+        font-style: bold;
+        font-weight: 700;
+    }
+
+    .terminal-2548963799-matrix {
+        font-family: Fira Code, monospace;
+        font-size: 20px;
+        line-height: 24.4px;
+        font-variant-east-asian: full-width;
+    }
+
+    .terminal-2548963799-title {
+        font-size: 18px;
+        font-weight: bold;
+        font-family: arial;
+    }
+
+    .terminal-2548963799-r1 { fill: #3fb950;font-weight: bold }
+.terminal-2548963799-r2 { fill: #8f959b }
+.terminal-2548963799-r3 { fill: #58a6ff;font-weight: bold }
+.terminal-2548963799-r4 { fill: #e6edf3 }
+.terminal-2548963799-r5 { fill: #484f58 }
+.terminal-2548963799-r6 { fill: #484f58;font-weight: bold }
+.terminal-2548963799-r7 { fill: #e6edf3;font-weight: bold }
+.terminal-2548963799-r8 { fill: #30363e }
+.terminal-2548963799-r9 { fill: #30363e;font-weight: bold }
+.terminal-2548963799-r10 { fill: #8f959b;font-weight: bold }
+.terminal-2548963799-r11 { fill: #3fb950 }
+.terminal-2548963799-r12 { fill: #d29922 }
+.terminal-2548963799-r13 { fill: #f85149 }
     </style>
-  </defs>
-  <rect x="0.5" y="0.5" width="679" height="250" rx="10" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <path d="M 10.5 0.5 H 669.5 A 10 10 0 0 1 679.5 10.5 V 38 H 0.5 V 10.5 A 10 10 0 0 1 10.5 0.5 Z" fill="#161b22"/>
-  <line x1="0.5" y1="38" x2="679.5" y2="38" stroke="#30363d" stroke-width="1"/>
-  <circle cx="20" cy="19" r="6" fill="#ff5f56"/>
-  <circle cx="40" cy="19" r="6" fill="#ffbd2e"/>
-  <circle cx="60" cy="19" r="6" fill="#27c93f"/>
-  <text x="340" y="23" text-anchor="middle" class="title-text">usuario@pc: ~</text>
-  <text x="22" y="66" class="term-text" xml:space="preserve"><tspan fill="#3fb950" font-weight="600">usuario@pc</tspan><tspan fill="#8b949e">:</tspan><tspan fill="#58a6ff" font-weight="600">~</tspan><tspan fill="#8b949e">$ </tspan><tspan fill="#e6edf3">monitor-pc</tspan></text>
-  <text x="22" y="89" class="term-text" xml:space="preserve"><tspan fill="#79c0ff" font-weight="600">== Monitor PC  2026-12-09 15:53:59 ==</tspan></text>
-  <text x="22" y="112" class="term-text" xml:space="preserve"><tspan fill="#e6edf3">CPU     </tspan><tspan fill="#3fb950">1.9%</tspan><tspan fill="#e6edf3">  (16 nucleos)</tspan></text>
-  <text x="22" y="135" class="term-text" xml:space="preserve"><tspan fill="#e6edf3">RAM     </tspan><tspan fill="#3fb950">34.3%</tspan><tspan fill="#e6edf3">  5.2 GB / 15.3 GB</tspan></text>
-  <text x="22" y="158" class="term-text" xml:space="preserve"><tspan fill="#e6edf3">Disco   </tspan><tspan fill="#3fb950">0.0%</tspan><tspan fill="#e6edf3">  0.0 B / 7.7 GB  (/)</tspan></text>
-  <text x="22" y="181" class="term-text" xml:space="preserve"><tspan fill="#e6edf3">Bateria </tspan><tspan fill="#f85149">100.0%</tspan><tspan fill="#e6edf3">  enchufada</tspan></text>
-  <text x="22" y="204" class="term-text" xml:space="preserve"><tspan fill="#e6edf3">Temps   acpitz 28C  nvme 38C  coretemp 48C  iwlwifi_1 52C</tspan></text>
-  <text x="22" y="227" class="term-text" xml:space="preserve"><tspan fill="#e6edf3">GPU     </tspan><tspan fill="#8b949e">n/a</tspan></text>
+
+    <defs>
+    <clipPath id="terminal-2548963799-clip-terminal">
+      <rect x="0" y="0" width="975.0" height="365.0" />
+    </clipPath>
+    <clipPath id="terminal-2548963799-line-0">
+    <rect x="0" y="1.5" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-1">
+    <rect x="0" y="25.9" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-2">
+    <rect x="0" y="50.3" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-3">
+    <rect x="0" y="74.7" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-4">
+    <rect x="0" y="99.1" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-5">
+    <rect x="0" y="123.5" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-6">
+    <rect x="0" y="147.9" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-7">
+    <rect x="0" y="172.3" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-8">
+    <rect x="0" y="196.7" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-9">
+    <rect x="0" y="221.1" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-10">
+    <rect x="0" y="245.5" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-11">
+    <rect x="0" y="269.9" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-12">
+    <rect x="0" y="294.3" width="976" height="24.65"/>
+            </clipPath>
+<clipPath id="terminal-2548963799-line-13">
+    <rect x="0" y="318.7" width="976" height="24.65"/>
+            </clipPath>
+    </defs>
+
+    <rect fill="#0d1117" stroke="rgba(255,255,255,0.35)" stroke-width="1" x="1" y="1" width="992" height="414" rx="8"/><text class="terminal-2548963799-title" fill="#e6edf3" text-anchor="middle" x="496" y="27">usuario@pc:&#160;~</text>
+            <g transform="translate(26,22)">
+            <circle cx="0" cy="0" r="7" fill="#ff5f57"/>
+            <circle cx="22" cy="0" r="7" fill="#febc2e"/>
+            <circle cx="44" cy="0" r="7" fill="#28c840"/>
+            </g>
+        
+    <g transform="translate(9, 41)" clip-path="url(#terminal-2548963799-clip-terminal)">
+    
+    <g class="terminal-2548963799-matrix">
+    <text class="terminal-2548963799-r1" x="0" y="20" textLength="122" clip-path="url(#terminal-2548963799-line-0)">usuario@pc</text><text class="terminal-2548963799-r2" x="122" y="20" textLength="12.2" clip-path="url(#terminal-2548963799-line-0)">:</text><text class="terminal-2548963799-r3" x="134.2" y="20" textLength="12.2" clip-path="url(#terminal-2548963799-line-0)">~</text><text class="terminal-2548963799-r2" x="146.4" y="20" textLength="24.4" clip-path="url(#terminal-2548963799-line-0)">$&#160;</text><text class="terminal-2548963799-r4" x="170.8" y="20" textLength="122" clip-path="url(#terminal-2548963799-line-0)">monitor-pc</text><text class="terminal-2548963799-r4" x="976" y="20" textLength="12.2" clip-path="url(#terminal-2548963799-line-0)">
+</text><text class="terminal-2548963799-r5" x="0" y="44.4" textLength="24.4" clip-path="url(#terminal-2548963799-line-1)">╭─</text><text class="terminal-2548963799-r6" x="24.4" y="44.4" textLength="146.4" clip-path="url(#terminal-2548963799-line-1)">&#160;monitor-pc&#160;</text><text class="terminal-2548963799-r5" x="170.8" y="44.4" textLength="780.8" clip-path="url(#terminal-2548963799-line-1)">────────────────────────────────────────────────────────────────</text><text class="terminal-2548963799-r5" x="951.6" y="44.4" textLength="24.4" clip-path="url(#terminal-2548963799-line-1)">─╮</text><text class="terminal-2548963799-r4" x="976" y="44.4" textLength="12.2" clip-path="url(#terminal-2548963799-line-1)">
+</text><text class="terminal-2548963799-r5" x="0" y="68.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-2)">│</text><text class="terminal-2548963799-r2" x="24.4" y="68.8" textLength="61" clip-path="url(#terminal-2548963799-line-2)">Host&#160;</text><text class="terminal-2548963799-r7" x="85.4" y="68.8" textLength="122" clip-path="url(#terminal-2548963799-line-2)">usuario-pc</text><text class="terminal-2548963799-r2" x="207.4" y="68.8" textLength="73.2" clip-path="url(#terminal-2548963799-line-2)">&#160;&#160;&#160;SO&#160;</text><text class="terminal-2548963799-r4" x="280.6" y="68.8" textLength="122" clip-path="url(#terminal-2548963799-line-2)">Linux&#160;6.12</text><text class="terminal-2548963799-r2" x="402.6" y="68.8" textLength="122" clip-path="url(#terminal-2548963799-line-2)">&#160;&#160;&#160;Uptime&#160;</text><text class="terminal-2548963799-r4" x="524.6" y="68.8" textLength="427" clip-path="url(#terminal-2548963799-line-2)">3d&#160;04h&#160;12m&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r5" x="963.8" y="68.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-2)">│</text><text class="terminal-2548963799-r4" x="976" y="68.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-2)">
+</text><text class="terminal-2548963799-r5" x="0" y="93.2" textLength="24.4" clip-path="url(#terminal-2548963799-line-3)">╰─</text><text class="terminal-2548963799-r5" x="24.4" y="93.2" textLength="671" clip-path="url(#terminal-2548963799-line-3)">───────────────────────────────────────────────────────</text><text class="terminal-2548963799-r8" x="695.4" y="93.2" textLength="256.2" clip-path="url(#terminal-2548963799-line-3)">&#160;2026-12-09&#160;16:30:00&#160;</text><text class="terminal-2548963799-r5" x="951.6" y="93.2" textLength="24.4" clip-path="url(#terminal-2548963799-line-3)">─╯</text><text class="terminal-2548963799-r4" x="976" y="93.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-3)">
+</text><text class="terminal-2548963799-r5" x="0" y="117.6" textLength="24.4" clip-path="url(#terminal-2548963799-line-4)">╭─</text><text class="terminal-2548963799-r9" x="24.4" y="117.6" textLength="122" clip-path="url(#terminal-2548963799-line-4)">&#160;Recursos&#160;</text><text class="terminal-2548963799-r5" x="146.4" y="117.6" textLength="805.2" clip-path="url(#terminal-2548963799-line-4)">──────────────────────────────────────────────────────────────────</text><text class="terminal-2548963799-r5" x="951.6" y="117.6" textLength="24.4" clip-path="url(#terminal-2548963799-line-4)">─╮</text><text class="terminal-2548963799-r4" x="976" y="117.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-4)">
+</text><text class="terminal-2548963799-r5" x="0" y="142" textLength="12.2" clip-path="url(#terminal-2548963799-line-5)">│</text><text class="terminal-2548963799-r10" x="24.4" y="142" textLength="97.6" clip-path="url(#terminal-2548963799-line-5)">Recurso&#160;</text><text class="terminal-2548963799-r10" x="146.4" y="142" textLength="195.2" clip-path="url(#terminal-2548963799-line-5)">Uso&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r10" x="366" y="142" textLength="85.4" clip-path="url(#terminal-2548963799-line-5)">&#160;&#160;Valor</text><text class="terminal-2548963799-r10" x="475.8" y="142" textLength="475.8" clip-path="url(#terminal-2548963799-line-5)">Detalle&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r5" x="963.8" y="142" textLength="12.2" clip-path="url(#terminal-2548963799-line-5)">│</text><text class="terminal-2548963799-r4" x="976" y="142" textLength="12.2" clip-path="url(#terminal-2548963799-line-5)">
+</text><text class="terminal-2548963799-r5" x="0" y="166.4" textLength="12.2" clip-path="url(#terminal-2548963799-line-6)">│</text><text class="terminal-2548963799-r7" x="24.4" y="166.4" textLength="97.6" clip-path="url(#terminal-2548963799-line-6)">CPU&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r11" x="146.4" y="166.4" textLength="36.6" clip-path="url(#terminal-2548963799-line-6)">━━━</text><text class="terminal-2548963799-r11" x="183" y="166.4" textLength="12.2" clip-path="url(#terminal-2548963799-line-6)">╸</text><text class="terminal-2548963799-r5" x="195.2" y="166.4" textLength="146.4" clip-path="url(#terminal-2548963799-line-6)">━━━━━━━━━━━━</text><text class="terminal-2548963799-r11" x="366" y="166.4" textLength="85.4" clip-path="url(#terminal-2548963799-line-6)">&#160;&#160;24.5%</text><text class="terminal-2548963799-r2" x="475.8" y="166.4" textLength="475.8" clip-path="url(#terminal-2548963799-line-6)">16&#160;nucleos&#160;|&#160;carga&#160;0.85,&#160;0.72,&#160;0.64&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r5" x="963.8" y="166.4" textLength="12.2" clip-path="url(#terminal-2548963799-line-6)">│</text><text class="terminal-2548963799-r4" x="976" y="166.4" textLength="12.2" clip-path="url(#terminal-2548963799-line-6)">
+</text><text class="terminal-2548963799-r5" x="0" y="190.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-7)">│</text><text class="terminal-2548963799-r7" x="24.4" y="190.8" textLength="97.6" clip-path="url(#terminal-2548963799-line-7)">RAM&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r12" x="146.4" y="190.8" textLength="122" clip-path="url(#terminal-2548963799-line-7)">━━━━━━━━━━</text><text class="terminal-2548963799-r12" x="268.4" y="190.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-7)">╸</text><text class="terminal-2548963799-r5" x="280.6" y="190.8" textLength="61" clip-path="url(#terminal-2548963799-line-7)">━━━━━</text><text class="terminal-2548963799-r12" x="366" y="190.8" textLength="85.4" clip-path="url(#terminal-2548963799-line-7)">&#160;&#160;68.1%</text><text class="terminal-2548963799-r2" x="475.8" y="190.8" textLength="475.8" clip-path="url(#terminal-2548963799-line-7)">10.9&#160;GB&#160;/&#160;16.0&#160;GB&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r5" x="963.8" y="190.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-7)">│</text><text class="terminal-2548963799-r4" x="976" y="190.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-7)">
+</text><text class="terminal-2548963799-r5" x="0" y="215.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-8)">│</text><text class="terminal-2548963799-r7" x="24.4" y="215.2" textLength="97.6" clip-path="url(#terminal-2548963799-line-8)">Disco&#160;&#160;&#160;</text><text class="terminal-2548963799-r13" x="146.4" y="215.2" textLength="170.8" clip-path="url(#terminal-2548963799-line-8)">━━━━━━━━━━━━━━</text><text class="terminal-2548963799-r5" x="317.2" y="215.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-8)">╺</text><text class="terminal-2548963799-r5" x="329.4" y="215.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-8)">━</text><text class="terminal-2548963799-r13" x="366" y="215.2" textLength="85.4" clip-path="url(#terminal-2548963799-line-8)">&#160;&#160;89.2%</text><text class="terminal-2548963799-r2" x="475.8" y="215.2" textLength="475.8" clip-path="url(#terminal-2548963799-line-8)">446.0&#160;GB&#160;/&#160;500.0&#160;GB&#160;&#160;(/)&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r5" x="963.8" y="215.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-8)">│</text><text class="terminal-2548963799-r4" x="976" y="215.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-8)">
+</text><text class="terminal-2548963799-r5" x="0" y="239.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-9)">│</text><text class="terminal-2548963799-r7" x="24.4" y="239.6" textLength="97.6" clip-path="url(#terminal-2548963799-line-9)">Bateria&#160;</text><text class="terminal-2548963799-r11" x="146.4" y="239.6" textLength="170.8" clip-path="url(#terminal-2548963799-line-9)">━━━━━━━━━━━━━━</text><text class="terminal-2548963799-r5" x="317.2" y="239.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-9)">╺</text><text class="terminal-2548963799-r5" x="329.4" y="239.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-9)">━</text><text class="terminal-2548963799-r11" x="366" y="239.6" textLength="85.4" clip-path="url(#terminal-2548963799-line-9)">&#160;&#160;88.0%</text><text class="terminal-2548963799-r2" x="475.8" y="239.6" textLength="475.8" clip-path="url(#terminal-2548963799-line-9)">enchufada&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r5" x="963.8" y="239.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-9)">│</text><text class="terminal-2548963799-r4" x="976" y="239.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-9)">
+</text><text class="terminal-2548963799-r5" x="0" y="264" textLength="976" clip-path="url(#terminal-2548963799-line-10)">╰──────────────────────────────────────────────────────────────────────────────╯</text><text class="terminal-2548963799-r4" x="976" y="264" textLength="12.2" clip-path="url(#terminal-2548963799-line-10)">
+</text><text class="terminal-2548963799-r5" x="0" y="288.4" textLength="24.4" clip-path="url(#terminal-2548963799-line-11)">╭─</text><text class="terminal-2548963799-r9" x="24.4" y="288.4" textLength="195.2" clip-path="url(#terminal-2548963799-line-11)">&#160;Sensores&#160;y&#160;GPU&#160;</text><text class="terminal-2548963799-r5" x="219.6" y="288.4" textLength="732" clip-path="url(#terminal-2548963799-line-11)">────────────────────────────────────────────────────────────</text><text class="terminal-2548963799-r5" x="951.6" y="288.4" textLength="24.4" clip-path="url(#terminal-2548963799-line-11)">─╮</text><text class="terminal-2548963799-r4" x="976" y="288.4" textLength="12.2" clip-path="url(#terminal-2548963799-line-11)">
+</text><text class="terminal-2548963799-r5" x="0" y="312.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-12)">│</text><text class="terminal-2548963799-r7" x="24.4" y="312.8" textLength="97.6" clip-path="url(#terminal-2548963799-line-12)">Temps&#160;&#160;&#160;</text><text class="terminal-2548963799-r2" x="146.4" y="312.8" textLength="85.4" clip-path="url(#terminal-2548963799-line-12)">acpitz&#160;</text><text class="terminal-2548963799-r11" x="231.8" y="312.8" textLength="36.6" clip-path="url(#terminal-2548963799-line-12)">28C</text><text class="terminal-2548963799-r2" x="305" y="312.8" textLength="61" clip-path="url(#terminal-2548963799-line-12)">nvme&#160;</text><text class="terminal-2548963799-r11" x="366" y="312.8" textLength="36.6" clip-path="url(#terminal-2548963799-line-12)">38C</text><text class="terminal-2548963799-r2" x="439.2" y="312.8" textLength="109.8" clip-path="url(#terminal-2548963799-line-12)">coretemp&#160;</text><text class="terminal-2548963799-r11" x="549" y="312.8" textLength="36.6" clip-path="url(#terminal-2548963799-line-12)">48C</text><text class="terminal-2548963799-r2" x="622.2" y="312.8" textLength="122" clip-path="url(#terminal-2548963799-line-12)">iwlwifi_1&#160;</text><text class="terminal-2548963799-r11" x="744.2" y="312.8" textLength="36.6" clip-path="url(#terminal-2548963799-line-12)">52C</text><text class="terminal-2548963799-r5" x="963.8" y="312.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-12)">│</text><text class="terminal-2548963799-r4" x="976" y="312.8" textLength="12.2" clip-path="url(#terminal-2548963799-line-12)">
+</text><text class="terminal-2548963799-r5" x="0" y="337.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-13)">│</text><text class="terminal-2548963799-r7" x="24.4" y="337.2" textLength="97.6" clip-path="url(#terminal-2548963799-line-13)">GPU&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-2548963799-r4" x="146.4" y="337.2" textLength="207.4" clip-path="url(#terminal-2548963799-line-13)">NVIDIA&#160;RTX&#160;4060&#160;&#160;</text><text class="terminal-2548963799-r11" x="353.8" y="337.2" textLength="61" clip-path="url(#terminal-2548963799-line-13)">30.0%</text><text class="terminal-2548963799-r2" x="414.8" y="337.2" textLength="244" clip-path="url(#terminal-2548963799-line-13)">&#160;&#160;1000.0&#160;MB&#160;/&#160;7.8&#160;GB</text><text class="terminal-2548963799-r11" x="683.2" y="337.2" textLength="36.6" clip-path="url(#terminal-2548963799-line-13)">55C</text><text class="terminal-2548963799-r5" x="963.8" y="337.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-13)">│</text><text class="terminal-2548963799-r4" x="976" y="337.2" textLength="12.2" clip-path="url(#terminal-2548963799-line-13)">
+</text><text class="terminal-2548963799-r5" x="0" y="361.6" textLength="976" clip-path="url(#terminal-2548963799-line-14)">╰──────────────────────────────────────────────────────────────────────────────╯</text><text class="terminal-2548963799-r4" x="976" y="361.6" textLength="12.2" clip-path="url(#terminal-2548963799-line-14)">
+</text>
+    </g>
+    </g>
 </svg>
