@@ -150,9 +150,12 @@ class TestMonitor(unittest.TestCase):
 
     def test_watch_invalid_values(self):
         for v in ("nan", "inf", "0", "-1"):
-            with self.subTest(v=v), contextlib.redirect_stderr(io.StringIO()):
-                with self.assertRaises(SystemExit):
-                    m.main(["--watch", v])
+            with (
+                self.subTest(v=v),
+                contextlib.redirect_stderr(io.StringIO()),
+                self.assertRaises(SystemExit),
+            ):
+                m.main(["--watch", v])
 
     def test_no_color_empty_does_not_disable(self):
         buf = io.StringIO()
