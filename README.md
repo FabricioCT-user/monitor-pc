@@ -10,7 +10,7 @@ Mini monitor del PC en terminal escrito en Python para consultar de un vistazo C
 
 ## Instalación
 
-Requiere Python 3.11 o superior y `psutil`.
+Requiere Python 3.11 o superior y `psutil`. De forma opcional admite `rich` (`[rich]`) para una vista enriquecida en terminal.
 
 ```bash
 git clone https://github.com/FabricioCT-user/monitor-pc.git
@@ -18,7 +18,13 @@ cd monitor-pc
 pip install .
 ```
 
-También puedes ejecutarlo directamente sin instalar el paquete (con `psutil` disponible en el entorno):
+Para instalar también la interfaz visual mejorada con `rich`:
+
+```bash
+pip install ".[rich]"
+```
+
+También puedes ejecutarlo directamente sin instalar el paquete (con `psutil`, y opcionalmente `rich`, disponibles en el entorno):
 
 ```bash
 python3 monitor.py
@@ -29,24 +35,28 @@ python3 monitor.py
 Si lo instalaste como paquete, tienes disponible el comando `monitor-pc`:
 
 ```bash
-monitor-pc              # muestra la tabla una vez
+monitor-pc              # muestra la tabla una vez (enriquecida si rich está disponible)
+monitor-pc --no-color   # fuerza la salida clásica en texto plano sin color
 monitor-pc --json       # salida en formato JSON
 monitor-pc --watch 1    # refresca cada segundo (Ctrl+C para salir)
 ```
 
 ## Opciones
 
-- `--json`: imprime las métricas en JSON. Con `--watch`, emite un objeto JSON por línea (útil para tuberías); sin `--watch`, lo formatea con indentación.
-- `--watch N`: refresca la salida cada `N` segundos (debe ser un número finito mayor que `0`). En terminal limpia la pantalla entre iteraciones.
-- `NO_COLOR`: si la variable de entorno tiene un valor no vacío, desactiva los colores ANSI en la tabla.
+- `--json`: imprime las métricas en JSON sin cambios. Con `--watch`, emite un objeto JSON por línea (útil para tuberías); sin `--watch`, lo formatea con indentación.
+- `--watch N`: refresca la salida cada `N` segundos (debe ser un número finito mayor que `0`). Con `rich` en terminal usa `rich.live` para refrescar sin parpadeo; en modo plano limpia la pantalla entre iteraciones.
+- `--no-color`: desactiva los colores y el formato `rich`, usando la salida en texto plano.
+- `NO_COLOR`: si la variable de entorno tiene un valor no vacío, desactiva los colores y el formato `rich`, manteniendo la salida en texto plano.
+
+Cuando `rich` está instalado y la salida es un terminal interactivo (TTY) con color habilitado, `monitor-pc` muestra un panel de cabecera (host, sistema operativo y uptime), barras de uso coloreadas por umbral (verde, ámbar y rojo) para CPU, RAM, disco y batería, y una sección dedicada para temperaturas y GPU. Si `rich` no está instalado o la salida no es un TTY, recurre automáticamente a la salida clásica en texto plano.
 
 ## Tests
 
 La suite en [`test_monitor.py`](test_monitor.py) usa `unittest` de la biblioteca estándar (compatible también con `pytest`) y no depende del hardware real:
 
-- Simula `psutil` con un doble (`FakePs`) para probar CPU, batería ausente o desconectada, temperaturas (máximo por chip) y el aislamiento de excepciones en los colectores.
+- Simula `psutil` con un doble (`FakePs`) para probar CPU, batería ausente o desconectada, temperaturas (máximo por chip), información de sistema/uptime y el aislamiento de excepciones en los colectores.
 - Inyecta funciones simuladas (`run` y `which`) en `collect_gpu` para cubrir GPU presente, ausente, fallos de `nvidia-smi`, timeouts, salidas corruptas y valores `[N/A]`.
-- Valida el renderizado con y sin color, `NO_COLOR`, `--json`, argumentos inválidos en `--watch` y la parada limpia ante `KeyboardInterrupt`.
+- Valida el renderizado con `rich` presente y ausente (fallback a texto plano), `--no-color`, `NO_COLOR`, salida no TTY, `--json`, argumentos inválidos en `--watch` y la parada limpia ante `KeyboardInterrupt` (incluyendo `rich.live`).
 
 Para ejecutarlos localmente:
 

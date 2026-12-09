@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "monitor-pc"
-version = "1.0.0"
+version = "1.1.0"
 description = "Mini monitor del PC en terminal (CPU, RAM, disco, bateria, temperaturas y GPU NVIDIA opcional)."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "FabricioCT-user" }]
 dependencies = ["psutil>=5.9"]
+
+[project.optional-dependencies]
+rich = ["rich>=13.0"]
 
 [project.urls]
 Homepage = "https://github.com/FabricioCT-user/monitor-pc"

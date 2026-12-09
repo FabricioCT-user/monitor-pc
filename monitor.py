@@ -6,7 +6,9 @@ import functools
 import json
 import math
 import os
+import platform
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -110,6 +112,31 @@ def collect_all(ps=None, **gpu_kw):
             "temps": collect_temps(ps), "gpu": collect_gpu(**gpu_kw)}
 
 
+def collect_sysinfo(ps=None):
+    """Recopila host, sistema operativo y uptime sin fallar."""
+    host = socket.gethostname() or "n/a"
+    os_name = f"{platform.system()} {platform.release()}".strip() or "n/a"
+    uptime = None
+    with contextlib.suppress(Exception):
+        fn = getattr(ps or _ps(), "boot_time", None)
+        if fn:
+            uptime = max(0.0, time.time() - fn())
+    return {"host": host, "os": os_name, "uptime_secs": uptime}
+
+
+def _fmt_uptime(secs):
+    if secs is None:
+        return "n/a"
+    mins = int(secs // 60)
+    hours, mins = divmod(mins, 60)
+    days, hours = divmod(hours, 24)
+    if days:
+        return f"{days}d {hours:02d}h {mins:02d}m"
+    if hours:
+        return f"{hours}h {mins:02d}m"
+    return f"{mins}m"
+
+
 def _fmt_bytes(n):
     for u in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or u == "TB":
@@ -152,6 +179,202 @@ def render_table(d, color=False):
     return "\n".join(rows)
 
 
+def _import_rich():
+    """Importa componentes de rich bajo demanda; devuelve None si no esta instalado."""
+    try:
+        from rich import box
+        from rich.console import Console, Group
+        from rich.live import Live
+        from rich.panel import Panel
+        from rich.progress_bar import ProgressBar
+        from rich.table import Table
+        from rich.text import Text
+    except ImportError:
+        return None
+    return {
+        "box": box,
+        "Console": Console,
+        "Group": Group,
+        "Live": Live,
+        "Panel": Panel,
+        "ProgressBar": ProgressBar,
+        "Table": Table,
+        "Text": Text,
+    }
+
+
+def _threshold_color(pct, invert=False):
+    if pct is None:
+        return "dim"
+    if invert:
+        return "green" if pct >= 50 else "yellow" if pct >= 20 else "red"
+    return "green" if pct < 60 else "yellow" if pct <= 85 else "red"
+
+
+def _temp_color(temp):
+    if temp is None:
+        return "dim"
+    return "green" if temp < 65 else "yellow" if temp <= 80 else "red"
+
+
+def _rich_bar(r, pct, width=16, invert=False):
+    if pct is None:
+        return r["Text"]("-" * width, style="dim")
+    color = _threshold_color(pct, invert=invert)
+    clamped = max(0.0, min(100.0, float(pct)))
+    return r["ProgressBar"](
+        total=100,
+        completed=clamped,
+        width=width,
+        complete_style=color,
+        finished_style=color,
+        style="bright_black",
+    )
+
+
+def _cpu_detail(s):
+    base = f"{s['cores']} nucleos"
+    if "load_avg" in s:
+        loads = ", ".join(f"{x:.2f}" for x in s["load_avg"])
+        return f"{base} | carga {loads}"
+    return base
+
+
+def _bat_detail(s):
+    state = "enchufada" if s["plugged"] else "descargando"
+    if s["secs_left"] is not None:
+        return f"{state}, {s['secs_left'] // 60} min"
+    return state
+
+
+def _gpu_line(Text, g):
+    t = Text()
+    t.append(f"{g['name']}  ")
+    if g["util"] is None:
+        t.append("n/a", style="dim")
+    else:
+        t.append(f"{g['util']:.1f}%", style=_threshold_color(g["util"]))
+    if g.get("mem_used") is not None and g.get("mem_total") is not None:
+        used = _fmt_bytes(g["mem_used"] * 1024 * 1024)
+        total = _fmt_bytes(g["mem_total"] * 1024 * 1024)
+        t.append(f"  {used} / {total}", style="dim")
+    t.append("  ")
+    if g["temp"] is None:
+        t.append("n/a", style="dim")
+    else:
+        t.append(f"{g['temp']:.0f}C", style=_temp_color(g["temp"]))
+    return t
+
+
+def build_rich_view(d, sysinfo=None, r=None):
+    """Construye la vista enriquecida de monitor-pc con Rich."""
+    r = r or _import_rich()
+    if r is None:
+        raise RuntimeError("rich no esta instalado")
+    info = sysinfo if sysinfo is not None else collect_sysinfo()
+    box, Group, Panel, Table, Text = r["box"], r["Group"], r["Panel"], r["Table"], r["Text"]
+
+    header_grid = Table.grid(expand=True)
+    header_grid.add_column(ratio=1)
+    header_grid.add_row(
+        Text.assemble(
+            ("Host ", "dim"), (info["host"], "bold"),
+            ("   SO ", "dim"), (info["os"], ""),
+            ("   Uptime ", "dim"), (_fmt_uptime(info["uptime_secs"]), ""),
+        )
+    )
+    header_panel = Panel(
+        header_grid,
+        title=Text("monitor-pc", style="bold"),
+        title_align="left",
+        subtitle=Text(d["timestamp"], style="dim"),
+        subtitle_align="right",
+        border_style="bright_black",
+        box=box.ROUNDED,
+        padding=(0, 1),
+    )
+
+    usage = Table(
+        box=None,
+        show_header=True,
+        header_style="bold dim",
+        expand=True,
+        padding=(0, 1),
+        pad_edge=False,
+    )
+    usage.add_column("Recurso", style="bold", width=8, no_wrap=True)
+    usage.add_column("Uso", width=16, no_wrap=True)
+    usage.add_column("Valor", justify="right", width=7, no_wrap=True)
+    usage.add_column("Detalle", style="dim", ratio=1)
+
+    rows = [
+        ("CPU", d["cpu"], _cpu_detail, False),
+        ("RAM", d["memory"],
+         lambda s: f"{_fmt_bytes(s['used'])} / {_fmt_bytes(s['total'])}", False),
+        ("Disco", d["disk"],
+         lambda s: f"{_fmt_bytes(s['used'])} / {_fmt_bytes(s['total'])}  ({s['path']})", False),
+        ("Bateria", d["battery"], _bat_detail, True),
+    ]
+    for label, sec, detail_fn, invert in rows:
+        if sec.get("available"):
+            pct = sec["percent"]
+            val = Text(f"{pct:.1f}%", style=_threshold_color(pct, invert=invert))
+            usage.add_row(label, _rich_bar(r, pct, invert=invert), val, detail_fn(sec))
+        else:
+            usage.add_row(label, _rich_bar(r, None), Text("n/a", style="dim"), "n/a")
+
+    usage_panel = Panel(
+        usage,
+        title=Text("Recursos", style="bold dim"),
+        title_align="left",
+        border_style="bright_black",
+        box=box.ROUNDED,
+        padding=(0, 1),
+    )
+
+    sensors = Table(box=None, show_header=False, expand=True, padding=(0, 1), pad_edge=False)
+    sensors.add_column("Seccion", style="bold", width=8, no_wrap=True)
+    sensors.add_column("Detalle", ratio=1)
+
+    if d["temps"].get("available"):
+        t_text = Text()
+        for i, (chip, temp) in enumerate(d["temps"]["sensors"].items()):
+            if i:
+                t_text.append("   ")
+            t_text.append(f"{chip} ", style="dim")
+            t_text.append(f"{temp:.0f}C", style=_temp_color(temp))
+        sensors.add_row("Temps", t_text)
+    else:
+        sensors.add_row("Temps", Text("n/a", style="dim"))
+
+    if d["gpu"].get("available"):
+        for idx, g in enumerate(d["gpu"]["gpus"]):
+            sensors.add_row("GPU" if idx == 0 else "", _gpu_line(Text, g))
+    else:
+        sensors.add_row("GPU", Text("n/a", style="dim"))
+
+    sensors_panel = Panel(
+        sensors,
+        title=Text("Sensores y GPU", style="bold dim"),
+        title_align="left",
+        border_style="bright_black",
+        box=box.ROUNDED,
+        padding=(0, 1),
+    )
+
+    return Group(header_panel, usage_panel, sensors_panel)
+
+
+def _make_console(r, file=None):
+    target = sys.stdout if file is None else file
+    console = r["Console"](file=target, force_terminal=True, no_color=False)
+    if console.color_system is None:
+        console = r["Console"](
+            file=target, force_terminal=True, color_system="standard", no_color=False
+        )
+    return console
+
+
 def _silence_stdout():
     """Tras una tuberia rota, evita el error al vaciar stdout al salir."""
     with contextlib.suppress(Exception):
@@ -172,16 +395,47 @@ def watch(interval, render, sleep=time.sleep, max_iter=None):
     return 0
 
 
+def watch_rich(interval, build_renderable, console, sleep=time.sleep, max_iter=None, live_cls=None):
+    """Refresca la vista Rich en su lugar mediante rich.live.Live."""
+    if live_cls is None:
+        r = _import_rich()
+        live_cls = r["Live"]
+    n = 0
+    try:
+        with live_cls(
+            build_renderable(),
+            console=console,
+            auto_refresh=False,
+            screen=False,
+        ) as live:
+            while max_iter is None or n < max_iter:
+                if n > 0:
+                    live.update(build_renderable(), refresh=True)
+                else:
+                    live.refresh()
+                n += 1
+                sleep(interval)
+    except KeyboardInterrupt:
+        console.print()
+    except BrokenPipeError:
+        _silence_stdout()
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Mini monitor del PC")
     ap.add_argument("--json", action="store_true", help="salida JSON")
     ap.add_argument("--watch", type=float, metavar="N", help="refrescar cada N segundos")
+    ap.add_argument(
+        "--no-color", action="store_true", help="desactivar color y formato enriquecido"
+    )
     args = ap.parse_args(argv)
     if args.watch is not None and not (math.isfinite(args.watch) and args.watch > 0):
         ap.error("--watch debe ser un numero finito > 0")
 
     tty = sys.stdout.isatty()
-    color = tty and not os.environ.get("NO_COLOR") and not args.json
+    color = tty and not os.environ.get("NO_COLOR") and not args.no_color and not args.json
+    rich_mods = _import_rich() if color else None
     with contextlib.suppress(Exception):
         _ps().cpu_percent(interval=None)  # cebar: la primera llamada devuelve 0.0
     time.sleep(0.2)
@@ -196,6 +450,17 @@ def main(argv=None):
         print(render_table(d, color), flush=True)
 
     try:
+        if rich_mods is not None:
+            console = _make_console(rich_mods)
+            if args.watch is None:
+                console.print(build_rich_view(collect_all(), collect_sysinfo(), rich_mods))
+                return 0
+            return watch_rich(
+                args.watch,
+                lambda: build_rich_view(collect_all(), collect_sysinfo(), rich_mods),
+                console,
+                live_cls=rich_mods["Live"],
+            )
         if args.watch is None:
             render()
             return 0
