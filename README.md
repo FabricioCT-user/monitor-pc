@@ -1,5 +1,9 @@
 # monitor-pc
 
+[![Tests](https://github.com/FabricioCT-user/monitor-pc/actions/workflows/tests.yml/badge.svg)](https://github.com/FabricioCT-user/monitor-pc/actions/workflows/tests.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
+
 Mini monitor del PC en terminal escrito en Python para consultar de un vistazo CPU, RAM, disco, batería, temperaturas y GPU NVIDIA (opcional).
 
 ```text
