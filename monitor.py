@@ -116,6 +116,10 @@ def collect_sysinfo(ps=None):
     """Recopila host, sistema operativo y uptime sin fallar."""
     host = socket.gethostname() or "n/a"
     os_name = f"{platform.system()} {platform.release()}".strip() or "n/a"
+    with contextlib.suppress(Exception):
+        distro = platform.freedesktop_os_release().get("PRETTY_NAME") or ""
+        if distro:
+            os_name = f"{distro} · {platform.release()}"
     uptime = None
     with contextlib.suppress(Exception):
         fn = getattr(ps or _ps(), "boot_time", None)
