@@ -1,16 +1,12 @@
 # monitor-pc
 
+[![Tests](https://github.com/FabricioCT-user/monitor-pc/actions/workflows/tests.yml/badge.svg)](https://github.com/FabricioCT-user/monitor-pc/actions/workflows/tests.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
+
 Mini monitor del PC en terminal escrito en Python para consultar de un vistazo CPU, RAM, disco, batería, temperaturas y GPU NVIDIA (opcional).
 
-```text
-== Monitor PC  2026-12-09 15:20:09 ==
-CPU     53.7%  (16 nucleos)
-RAM     38.8%  5.9 GB / 15.3 GB
-Disco   0.0%  0.0 B / 7.7 GB  (/)
-Bateria 97.0%  enchufada
-Temps   acpitz 28C  nvme 36C  coretemp 65C  iwlwifi_1 48C
-GPU     n/a
-```
+![Captura de monitor-pc en terminal](docs/demo.svg)
 
 ## Instalación
 

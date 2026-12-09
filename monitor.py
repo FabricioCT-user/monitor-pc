@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Mini monitor del PC: CPU, RAM, disco, bateria, temperaturas y GPU (opcional)."""
 import argparse
+import contextlib
 import functools
 import json
 import math
@@ -141,7 +142,7 @@ def render_table(d, color=False):
          f"{_fmt_bytes(s['used'])} / {_fmt_bytes(s['total'])}  ({s['path']})")
 
     def bat(s):
-        t = f", {s['secs_left'] // 60} min" if s["secs_left"] else ""
+        t = f", {s['secs_left'] // 60} min" if s["secs_left"] is not None else ""
         return f"{_pct(s['percent'], color)}  {'enchufada' if s['plugged'] else 'descargando'}{t}"
     line("Bateria", d["battery"], bat)
     line("Temps", d["temps"], lambda s: "  ".join(f"{k} {v:.0f}C" for k, v in s["sensors"].items()))
@@ -153,10 +154,8 @@ def render_table(d, color=False):
 
 def _silence_stdout():
     """Tras una tuberia rota, evita el error al vaciar stdout al salir."""
-    try:
+    with contextlib.suppress(Exception):
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-    except Exception:  # noqa: BLE001
-        pass
 
 
 def watch(interval, render, sleep=time.sleep, max_iter=None):
@@ -183,10 +182,8 @@ def main(argv=None):
 
     tty = sys.stdout.isatty()
     color = tty and not os.environ.get("NO_COLOR") and not args.json
-    try:
+    with contextlib.suppress(Exception):
         _ps().cpu_percent(interval=None)  # cebar: la primera llamada devuelve 0.0
-    except Exception:  # noqa: BLE001
-        pass
     time.sleep(0.2)
 
     def render():
