@@ -2,6 +2,7 @@
 """Mini monitor del PC: CPU, RAM, disco, bateria, temperaturas y GPU (opcional)."""
 import argparse
 import contextlib
+import csv
 import functools
 import json
 import math
@@ -17,6 +18,26 @@ import time
 def _ps():
     import psutil
     return psutil
+
+
+def _num(x):
+    """El numero si es finito; None con None, NaN, infinito o cualquier otra cosa."""
+    ok = isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+    return x if ok else None
+
+
+def _clean(text):
+    """Sin caracteres de control: un nombre de chip o GPU no debe poder mover el cursor."""
+    return "".join(c for c in str(text) if c.isprintable()).strip()
+
+
+def _usage(percent, used=None, total=None, **extra):
+    """Seccion con porcentaje; sin porcentaje no hay nada que ensenar."""
+    percent = _num(percent)
+    if percent is None:
+        return {"available": False, "error": "lectura no valida"}
+    return {"available": True, "percent": percent,
+            "used": _num(used), "total": _num(total), **extra}
 
 
 def safe(name):
@@ -35,9 +56,11 @@ def safe(name):
 @safe("cpu")
 def collect_cpu(ps=None):
     ps = ps or _ps()
-    out = {"available": True, "percent": ps.cpu_percent(interval=None),
-           "cores": ps.cpu_count()}
-    if hasattr(os, "getloadavg"):
+    percent = _num(ps.cpu_percent(interval=None))
+    if percent is None:
+        return {"available": False, "error": "lectura no valida"}
+    out = {"available": True, "percent": percent, "cores": ps.cpu_count()}
+    with contextlib.suppress(AttributeError, OSError):  # Windows no la tiene
         out["load_avg"] = list(os.getloadavg())
     return out
 
@@ -45,23 +68,24 @@ def collect_cpu(ps=None):
 @safe("memory")
 def collect_memory(ps=None):
     m = (ps or _ps()).virtual_memory()
-    return {"available": True, "total": m.total, "used": m.used, "percent": m.percent}
+    return _usage(m.percent, m.used, m.total)
 
 
 @safe("disk")
 def collect_disk(ps=None, path="/"):
     d = (ps or _ps()).disk_usage(path)
-    return {"available": True, "path": path, "total": d.total,
-            "used": d.used, "percent": d.percent}
+    return _usage(d.percent, d.used, d.total, path=path)
 
 
 @safe("battery")
 def collect_battery(ps=None):
     fn = getattr(ps or _ps(), "sensors_battery", None)
     b = fn() if fn else None
-    if b is None:
+    if b is None or _num(b.percent) is None:
         return {"available": False}
-    secs = b.secsleft if isinstance(b.secsleft, (int, float)) and b.secsleft >= 0 else None
+    secs = _num(b.secsleft)
+    if secs is not None and secs < 0:  # psutil usa negativos para «ilimitado» y «desconocido»
+        secs = None
     return {"available": True, "percent": b.percent,
             "plugged": b.power_plugged, "secs_left": secs}
 
@@ -70,8 +94,11 @@ def collect_battery(ps=None):
 def collect_temps(ps=None):
     fn = getattr(ps or _ps(), "sensors_temperatures", None)
     raw = fn() if fn else {}
-    sensors = {chip: max(e.current for e in entries)
-               for chip, entries in (raw or {}).items() if entries}
+    sensors = {}
+    for chip, entries in (raw or {}).items():
+        temps = [e.current for e in entries if _num(e.current) is not None]
+        if temps:
+            sensors[_clean(chip)] = max(temps)
     if not sensors:
         return {"available": False}
     return {"available": True, "sensors": sensors}
@@ -85,7 +112,7 @@ GPU_CMD = ["nvidia-smi",
 def _f(x):
     """float o None si nvidia-smi da '[N/A]' u otro valor no numerico."""
     try:
-        return float(x)
+        return _num(float(x))
     except ValueError:
         return None
 
@@ -94,13 +121,15 @@ def _f(x):
 def collect_gpu(run=subprocess.run, which=shutil.which):
     if which("nvidia-smi") is None:
         return {"available": False}
-    r = run(GPU_CMD, capture_output=True, text=True, timeout=3)
+    r = run(GPU_CMD, capture_output=True, text=True, timeout=3,
+            encoding="utf-8", errors="replace")
     if r.returncode != 0:
         return {"available": False, "error": "nvidia-smi fallo"}
     gpus = []
-    for line in r.stdout.strip().splitlines():
-        p = [x.strip() for x in line.split(",")]
-        gpus.append({"name": p[0], "util": _f(p[1]), "mem_used": _f(p[2]),
+    for p in csv.reader(r.stdout.splitlines(), skipinitialspace=True):
+        if len(p) != 5:  # linea vacia o aviso del controlador: no estropea las demas
+            continue
+        gpus.append({"name": _clean(p[0]), "util": _f(p[1]), "mem_used": _f(p[2]),
                      "mem_total": _f(p[3]), "temp": _f(p[4])})
     return {"available": bool(gpus), "gpus": gpus}
 
@@ -114,7 +143,9 @@ def collect_all(ps=None, **gpu_kw):
 
 def collect_sysinfo(ps=None):
     """Recopila host, sistema operativo y uptime sin fallar."""
-    host = socket.gethostname() or "n/a"
+    host = "n/a"
+    with contextlib.suppress(OSError):
+        host = _clean(socket.gethostname()) or "n/a"
     os_name = f"{platform.system()} {platform.release()}".strip() or "n/a"
     with contextlib.suppress(Exception):
         distro = platform.freedesktop_os_release().get("PRETTY_NAME") or ""
@@ -142,6 +173,8 @@ def _fmt_uptime(secs):
 
 
 def _fmt_bytes(n):
+    if n is None:
+        return "n/a"
     for u in ("B", "KB", "MB", "GB", "TB"):
         if n < 1024 or u == "TB":
             return f"{n:.1f} {u}"
@@ -152,11 +185,19 @@ def _paint(text, code, enabled):
     return f"\033[{code}m{text}\033[0m" if enabled else text
 
 
-def _pct(v, color):
+def _pct(v, color, invert=False):
     if v is None:
         return _paint("n/a", "2", color)
-    code = "32" if v < 60 else "33" if v <= 85 else "31"
+    code = {"green": "32", "yellow": "33", "red": "31"}[_threshold_color(v, invert)]
     return _paint(f"{v:.1f}%", code, color)
+
+
+def _cores(s):
+    return f"{s['cores'] or '?'} nucleos"
+
+
+def _plug_state(s):
+    return {True: "enchufada", False: "descargando"}.get(s["plugged"], "estado desconocido")
 
 
 def render_table(d, color=False):
@@ -166,7 +207,7 @@ def render_table(d, color=False):
     def line(label, sec, fmt):
         rows.append(f"{label:<8}" + (fmt(sec) if sec.get("available") else na))
 
-    line("CPU", d["cpu"], lambda s: f"{_pct(s['percent'], color)}  ({s['cores']} nucleos)")
+    line("CPU", d["cpu"], lambda s: f"{_pct(s['percent'], color)}  ({_cores(s)})")
     line("RAM", d["memory"], lambda s: f"{_pct(s['percent'], color)}  "
          f"{_fmt_bytes(s['used'])} / {_fmt_bytes(s['total'])}")
     line("Disco", d["disk"], lambda s: f"{_pct(s['percent'], color)}  "
@@ -174,7 +215,7 @@ def render_table(d, color=False):
 
     def bat(s):
         t = f", {s['secs_left'] // 60} min" if s["secs_left"] is not None else ""
-        return f"{_pct(s['percent'], color)}  {'enchufada' if s['plugged'] else 'descargando'}{t}"
+        return f"{_pct(s['percent'], color, invert=True)}  {_plug_state(s)}{t}"
     line("Bateria", d["battery"], bat)
     line("Temps", d["temps"], lambda s: "  ".join(f"{k} {v:.0f}C" for k, v in s["sensors"].items()))
     line("GPU", d["gpu"], lambda s: "; ".join(
@@ -237,7 +278,7 @@ def _rich_bar(r, pct, width=16, invert=False):
 
 
 def _cpu_detail(s):
-    base = f"{s['cores']} nucleos"
+    base = _cores(s)
     if "load_avg" in s:
         loads = ", ".join(f"{x:.2f}" for x in s["load_avg"])
         return f"{base} | carga {loads}"
@@ -245,7 +286,7 @@ def _cpu_detail(s):
 
 
 def _bat_detail(s):
-    state = "enchufada" if s["plugged"] else "descargando"
+    state = _plug_state(s)
     if s["secs_left"] is not None:
         return f"{state}, {s['secs_left'] // 60} min"
     return state
@@ -426,7 +467,22 @@ def watch_rich(interval, build_renderable, console, sleep=time.sleep, max_iter=N
     return 0
 
 
+MAX_WATCH = 86400  # un dia
+MIN_COLUMNS = 50  # por debajo, los paneles cortan los porcentajes
+
+
 def main(argv=None):
+    try:
+        return _main(argv)
+    except KeyboardInterrupt:
+        return 130
+    except OSError as e:  # p. ej. disco lleno al redirigir la salida
+        _silence_stdout()
+        print(f"monitor-pc: no se pudo escribir la salida: {e.strerror}", file=sys.stderr)
+        return 1
+
+
+def _main(argv=None):
     ap = argparse.ArgumentParser(description="Mini monitor del PC")
     ap.add_argument("--json", action="store_true", help="salida JSON")
     ap.add_argument("--watch", type=float, metavar="N", help="refrescar cada N segundos")
@@ -434,12 +490,19 @@ def main(argv=None):
         "--no-color", action="store_true", help="desactivar color y formato enriquecido"
     )
     args = ap.parse_args(argv)
-    if args.watch is not None and not (math.isfinite(args.watch) and args.watch > 0):
-        ap.error("--watch debe ser un numero finito > 0")
+    if args.watch is not None and not 0 < args.watch <= MAX_WATCH:  # NaN tampoco lo cumple
+        ap.error(f"--watch debe ser un numero mayor que 0 y como mucho {MAX_WATCH} (un dia)")
+    try:
+        _ps()
+    except ImportError:
+        print("monitor-pc: falta psutil (pip install psutil)", file=sys.stderr)
+        return 1
 
     tty = sys.stdout.isatty()
     color = tty and not os.environ.get("NO_COLOR") and not args.no_color and not args.json
-    rich_mods = _import_rich() if color else None
+    color = color and os.environ.get("TERM") != "dumb"
+    roomy = shutil.get_terminal_size().columns >= MIN_COLUMNS
+    rich_mods = _import_rich() if color and roomy else None
     with contextlib.suppress(Exception):
         _ps().cpu_percent(interval=None)  # cebar: la primera llamada devuelve 0.0
     time.sleep(0.2)

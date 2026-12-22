@@ -5,6 +5,16 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto sigue [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Corregido
+- Un sensor o una GPU con lecturas vacías, `NaN` o infinitas ya no rompe el programa ni oculta los demás; `--json` es siempre JSON válido.
+- La salida de `nvidia-smi` se lee como CSV: comas en el nombre, líneas de aviso y bytes raros ya no afectan a las otras GPU.
+- Ctrl-C sin traza en cualquier momento; mensaje claro si falta `psutil`, si no se puede escribir la salida o si `--watch` es enorme.
+- Batería: «estado desconocido» cuando el sistema no dice si está enchufada.
+- La batería llena salía en rojo (y casi vacía, en verde) en la salida sencilla.
+- En terminales de menos de 50 columnas se usa la salida sencilla, que no corta los porcentajes.
+
 ## [1.1.0] - 2026-12-09
 
 ### Añadido

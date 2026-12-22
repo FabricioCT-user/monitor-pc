@@ -346,5 +346,62 @@ class TestMonitor(unittest.TestCase):
         wp2.assert_called_once()
 
 
+class TestLecturasRaras(unittest.TestCase):
+    """Sensores y controladores que devuelven basura: se pierde ese dato, no el programa."""
+
+    def _ps(self, value):
+        ps = FakePs()
+        ps.cpu_percent = lambda interval=None: value
+        ps.virtual_memory = lambda: NS(total=value, used=value, percent=50.0)
+        ps.sensors_battery = lambda: NS(percent=80.0, power_plugged=None, secsleft=value)
+        ps.sensors_temperatures = lambda: {"malo": [NS(current=value)],
+                                           "bueno": [NS(current=value), NS(current=42.0)]}
+        return ps
+
+    def test_none_nan_e_infinito(self):
+        for value in (None, float("nan"), float("inf")):
+            with self.subTest(value=value):
+                d = _real_collect_all(self._ps(value), which=lambda _: None)
+                json.dumps(d, allow_nan=False)
+                self.assertFalse(d["cpu"]["available"])
+                self.assertEqual(d["temps"]["sensors"], {"bueno": 42.0})
+                self.assertIn("estado desconocido", m.render_table(d))
+                rich = m._import_rich()
+                if rich:
+                    rich["Console"](file=io.StringIO()).print(m.build_rich_view(d, r=rich))
+
+    def test_bateria_llena_en_verde(self):
+        self.assertIn("\033[32m100.0%", m._pct(100.0, True, invert=True))
+        self.assertIn("\033[31m5.0%", m._pct(5.0, True, invert=True))
+        self.assertIn("\033[31m95.0%", m._pct(95.0, True))
+
+    def test_gpu_comas_avisos_y_lineas_vacias(self):
+        out = ('"NVIDIA, RTX 4060", 30, 1000, 8000, 55\n\nWARNING: thermal\n'
+               'RTX\x1b[31m 4070, nan, 5, 9, 40\n')
+        d = m.collect_gpu(run=lambda *a, **k: NS(returncode=0, stdout=out), which=lambda _: "x")
+        names = [g["name"] for g in d["gpus"]]
+        self.assertEqual(names, ["NVIDIA, RTX 4060", "RTX[31m 4070"])
+        self.assertEqual([g["temp"] for g in d["gpus"]], [55.0, 40.0])
+        self.assertIsNone(d["gpus"][1]["util"])
+
+    def test_ctrl_c_al_arrancar_y_salida_que_falla(self):
+        err = io.StringIO()
+        with patch.object(m.time, "sleep", side_effect=KeyboardInterrupt):
+            self.assertEqual(m.main([]), 130)
+        with patch.object(m, "collect_all", side_effect=OSError(28, "disco lleno")), \
+                patch.object(m, "_silence_stdout"), contextlib.redirect_stderr(err):
+            self.assertEqual(m.main(["--json"]), 1)
+        self.assertIn("disco lleno", err.getvalue())
+
+    def test_watch_enorme_y_sin_psutil(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit):
+                m.main(["--watch", "1e20"])
+            with patch.object(m, "_ps", side_effect=ImportError):
+                self.assertEqual(m.main([]), 1)
+        self.assertIn("falta psutil", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
